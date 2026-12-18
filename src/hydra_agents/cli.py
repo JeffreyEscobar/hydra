@@ -20,6 +20,12 @@ app = typer.Typer(
 )
 console = Console()
 
+
+@app.callback()
+def main() -> None:
+    """Keep ``run`` as a named subcommand (Typer folds a lone command into the root)."""
+
+
 DEFAULT_GOAL = (
     "Write a one-page technical brief on how a 20-person startup should add "
     "semantic search to its help center."

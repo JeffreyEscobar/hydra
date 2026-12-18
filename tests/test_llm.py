@@ -25,6 +25,26 @@ def test_strict_schema_marks_everything_required():
     assert "default" not in str(schema)
 
 
+class Section(BaseModel):
+    title: str
+    default: str
+
+
+class Doc(BaseModel):
+    title: str
+    sections: list[Section]
+
+
+def test_strict_schema_keeps_fields_named_title_or_default():
+    schema = strict_json_schema(Doc)
+    assert set(schema["required"]) == {"title", "sections"}
+    assert "title" in schema["properties"]
+    section = schema["$defs"]["Section"]
+    assert set(section["required"]) == {"title", "default"}
+    assert "title" not in section["properties"]["title"]  # the keyword is still dropped
+    Doc.model_validate({"title": "t", "sections": [{"title": "a", "default": "b"}]})
+
+
 def _response(stop_reason="end_turn", text='{"x": 3}'):
     return SimpleNamespace(
         stop_reason=stop_reason,

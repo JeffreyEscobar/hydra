@@ -19,7 +19,7 @@ START -> plan --Send x N--> work (parallel) -> judge --accept--> synthesize -> E
 ```bash
 git clone https://github.com/JeffreyEscobar/hydra.git && cd hydra
 make install
-make test      # 13 tests, a few seconds, no API key
+make test      # 15 tests, a few seconds, no API key
 make demo      # the failure drill above, offline, free
 ```
 
@@ -28,6 +28,8 @@ A live run calls Claude (`claude-opus-5-5`, with `claude-sonnet-5-5` as the fall
 ```bash
 hydra run "Write a brief on adding semantic search to a help center" --chaos transient
 ```
+
+A live run of that goal with `--chaos transient` (December 2026): 4 subtasks, all `ok`. `s2` recovered from its two injected failures on the third attempt, and the judge sent `s3` and `s4` back once (scores 6 and 5) before accepting them at 7 and 8. 10 API calls, 90 seconds, about 10.6k input and 13.9k output tokens, roughly $0.32.
 
 ## The graph
 

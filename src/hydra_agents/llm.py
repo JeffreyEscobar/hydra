@@ -78,15 +78,18 @@ def strict_json_schema(model: type[BaseModel]) -> dict[str, Any]:
 
     schema = copy.deepcopy(model.model_json_schema())
 
-    def walk(node: Any) -> None:
+    def walk(node: Any, names: bool = False) -> None:
+        # ``names`` is true for maps whose keys are field or model names
+        # (``properties``, ``$defs``): a field called "title" must survive.
         if isinstance(node, dict):
-            node.pop("title", None)
-            node.pop("default", None)
-            if node.get("type") == "object" and "properties" in node:
-                node["additionalProperties"] = False
-                node["required"] = list(node["properties"].keys())
-            for value in node.values():
-                walk(value)
+            if not names:
+                node.pop("title", None)
+                node.pop("default", None)
+                if node.get("type") == "object" and "properties" in node:
+                    node["additionalProperties"] = False
+                    node["required"] = list(node["properties"].keys())
+            for key, value in node.items():
+                walk(value, names=not names and key in ("properties", "$defs"))
         elif isinstance(node, list):
             for item in node:
                 walk(item)

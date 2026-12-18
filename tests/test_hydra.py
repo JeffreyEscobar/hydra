@@ -122,3 +122,17 @@ def test_open_circuit_fails_fast_without_retries():
     calls = []
     value, log = run_resilient(lambda a: calls.append(a), FAST, br)
     assert value is None and calls == [] and len(log) == 1
+
+
+def test_cli_run_subcommand(tmp_path):
+    from typer.testing import CliRunner
+
+    from hydra_agents.cli import app
+
+    result = CliRunner().invoke(
+        app, ["run", "a custom goal", "--offline", "--out-dir", str(tmp_path)]
+    )
+    assert result.exit_code == 0, result.output
+    assert "Outcome: complete" in result.output
+    trace = next(tmp_path.glob("crew-*/trace.json")).read_text()
+    assert '"goal": "a custom goal"' in trace
